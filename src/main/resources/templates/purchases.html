@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Riwayat Pembelian - Toko Komik Digital</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container">
+    <h1>Riwayat Pembelian</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="card table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Judul Komik</th>
+                <th>Genre</th>
+                <th>Harga</th>
+                <th>Tanggal Pembelian</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${purchases}">
+                <td th:text="${p.id}"></td>
+                <td th:text="${p.comic.title}"></td>
+                <td th:text="${p.comic.genre}"></td>
+                <td th:text="|Rp ${#numbers.formatInteger(p.price, 0, 'POINT')}|"></td>
+                <td th:text="${p.purchasedAt}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(purchases)}">
+                <td colspan="5" class="empty">Belum ada pembelian.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

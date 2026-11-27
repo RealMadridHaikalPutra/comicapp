@@ -9,13 +9,17 @@ import com.comicapp.comicapp.reports.PurchaseReportPdf;
 import com.comicapp.comicapp.service.ComicService;
 import com.comicapp.comicapp.service.PurchaseService;
 import com.comicapp.comicapp.web.auth.LoginForm;
+import com.comicapp.comicapp.util.ImageUtil;
 import com.comicapp.comicapp.util.SessionManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 
 @Component
@@ -59,8 +63,9 @@ public class AdminDashboardFrame extends JFrame {
         add(topPanel, BorderLayout.NORTH);
 
         // Center Panel: Comic Table
-        modelComic = new DefaultTableModel(new String[]{"ID", "Judul", "Genre", "Penulis/Ilustrator", "Harga", "Stock", "Sinopsis"}, 0);
+        modelComic = new DefaultTableModel(new String[]{"ID", "Gambar", "Judul", "Genre", "Penulis/Ilustrator", "Harga", "Stock", "Sinopsis"}, 0);
         tableComic = new JTable(modelComic);
+        tableComic.setRowHeight(72);
         add(new JScrollPane(tableComic), BorderLayout.CENTER);
 
         // Bottom Panel: CRUD Buttons
@@ -122,42 +127,92 @@ public class AdminDashboardFrame extends JFrame {
         modelComic.setRowCount(0);
         List<Comic> comics = comicService.getAllComics();
         for (Comic c : comics) {
-            modelComic.addRow(new Object[]{c.getId(), c.getTitle(), c.getGenre(), c.getAuthorOrIllustrator(), formatHarga(c.getPrice()), c.getStock(), c.getSynopsis()});
+            modelComic.addRow(new Object[]{
+                c.getId(),
+                ImageUtil.toIcon(c.getCoverImage(), 56, 64),
+                c.getTitle(), c.getGenre(), c.getAuthorOrIllustrator(),
+                formatHarga(c.getPrice()), c.getStock(), c.getSynopsis()
+            });
         }
     }
 
     private void showComicForm(Comic existingComic) {
         JDialog dialog = new JDialog(this, existingComic == null ? "Tambah Komik" : "Ubah Komik", true);
-        dialog.setSize(400, 380);
+        dialog.setSize(540, 700);
         dialog.setLocationRelativeTo(this);
-        dialog.setLayout(new GridLayout(8, 2, 5, 5));
+        dialog.setLayout(new BorderLayout(8, 8));
 
         JTextField txtTitle = new JTextField(existingComic != null ? existingComic.getTitle() : "");
         JTextField txtGenre = new JTextField(existingComic != null ? existingComic.getGenre() : "");
         JTextField txtAuthor = new JTextField(existingComic != null ? existingComic.getAuthorOrIllustrator() : "");
-        JTextField txtCover = new JTextField(existingComic != null ? existingComic.getCoverUrl() : "");
         JTextField txtPrice = new JTextField(existingComic != null ? String.valueOf(existingComic.getPrice()) : "");
         JTextField txtStock = new JTextField(existingComic != null ? String.valueOf(existingComic.getStock()) : "");
         JTextArea txtSynopsis = new JTextArea(existingComic != null ? existingComic.getSynopsis() : "");
 
-        dialog.add(new JLabel(" Judul:"));
-        dialog.add(txtTitle);
-        dialog.add(new JLabel(" Genre:"));
-        dialog.add(txtGenre);
-        dialog.add(new JLabel(" Penulis/Ilustrator:"));
-        dialog.add(txtAuthor);
-        dialog.add(new JLabel(" Cover URL:"));
-        dialog.add(txtCover);
-        dialog.add(new JLabel(" Harga (Rp):"));
-        dialog.add(txtPrice);
-        dialog.add(new JLabel(" Stok:"));
-        dialog.add(txtStock);
-        dialog.add(new JLabel(" Sinopsis:"));
-        dialog.add(new JScrollPane(txtSynopsis));
+        final String[] coverImage = { existingComic != null ? existingComic.getCoverImage() : null };
+        JLabel lblCoverPreview = new JLabel("Belum ada gambar", SwingConstants.CENTER);
+        lblCoverPreview.setPreferredSize(new Dimension(150, 190));
+        lblCoverPreview.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        refreshPreview(lblCoverPreview, coverImage[0]);
+        JButton btnChooseCover = new JButton("Pilih Gambar...");
+        JPanel coverPanel = new JPanel(new BorderLayout(4, 4));
+        coverPanel.add(lblCoverPreview, BorderLayout.CENTER);
+        coverPanel.add(btnChooseCover, BorderLayout.SOUTH);
+
+        JPanel coverRow = new JPanel(new BorderLayout(8, 4));
+        JLabel lblCover = new JLabel("Gambar Cover:");
+        lblCover.setPreferredSize(new Dimension(130, 24));
+        coverRow.add(lblCover, BorderLayout.WEST);
+        coverRow.add(coverPanel, BorderLayout.CENTER);
+        coverRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 260));
+
+        JPanel formPanel = new JPanel();
+        formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
+        formPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 4, 10));
+        formPanel.add(fieldRow("Judul:", txtTitle));
+        formPanel.add(fieldRow("Genre:", txtGenre));
+        formPanel.add(fieldRow("Penulis/Ilustrator:", txtAuthor));
+        formPanel.add(coverRow);
+        formPanel.add(fieldRow("Harga (Rp):", txtPrice));
+        formPanel.add(fieldRow("Stok:", txtStock));
+
+        JLabel lblSynopsis = new JLabel("Sinopsis:");
+        lblSynopsis.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        formPanel.add(lblSynopsis);
+        JScrollPane synopsisScroll = new JScrollPane(txtSynopsis);
+        synopsisScroll.setPreferredSize(new Dimension(0, 80));
+        synopsisScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
+        synopsisScroll.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        formPanel.add(synopsisScroll);
+        dialog.add(formPanel, BorderLayout.CENTER);
 
         JButton btnSave = new JButton("Simpan");
-        dialog.add(new JLabel(""));
-        dialog.add(btnSave);
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttonPanel.add(btnSave);
+        dialog.add(buttonPanel, BorderLayout.SOUTH);
+
+        btnChooseCover.addActionListener(e -> {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setDialogTitle("Pilih Gambar Cover");
+            chooser.setFileFilter(new FileNameExtensionFilter(
+                    "Gambar (JPG, JPEG, PNG, GIF)", "jpg", "jpeg", "png", "gif"));
+            if (chooser.showOpenDialog(dialog) != JFileChooser.APPROVE_OPTION) {
+                return;
+            }
+            File file = chooser.getSelectedFile();
+            if (file.length() > 5L * 1024 * 1024) {
+                JOptionPane.showMessageDialog(dialog, "Ukuran gambar maksimal 5 MB!",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            try {
+                coverImage[0] = ImageUtil.readAsDataUri(file);
+                refreshPreview(lblCoverPreview, coverImage[0]);
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(dialog, ex.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
 
         btnSave.addActionListener(e -> {
             Comic comic = existingComic != null ? existingComic : new Comic();
@@ -176,7 +231,7 @@ public class AdminDashboardFrame extends JFrame {
             comic.setTitle(txtTitle.getText().trim());
             comic.setGenre(txtGenre.getText().trim());
             comic.setAuthorOrIllustrator(txtAuthor.getText().trim());
-            comic.setCoverUrl(txtCover.getText().trim());
+            comic.setCoverImage(coverImage[0]);
             comic.setPrice(price);
             comic.setStock(Integer.parseInt(txtStock.getText().trim()));
             comic.setSynopsis(txtSynopsis.getText().trim());
@@ -233,6 +288,27 @@ public class AdminDashboardFrame extends JFrame {
         btnPrint.addActionListener(e -> PurchaseReportPdf.save(dialog, purchases));
 
         dialog.setVisible(true);
+    }
+
+    private static JPanel fieldRow(String label, JComponent field) {
+        JPanel row = new JPanel(new BorderLayout(8, 4));
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        JLabel lbl = new JLabel(label);
+        lbl.setPreferredSize(new Dimension(130, 24));
+        row.add(lbl, BorderLayout.WEST);
+        row.add(field, BorderLayout.CENTER);
+        return row;
+    }
+
+    private static void refreshPreview(JLabel label, String dataUri) {
+        ImageIcon icon = ImageUtil.toIcon(dataUri, 150, 190);
+        if (icon != null) {
+            label.setText(null);
+            label.setIcon(icon);
+        } else {
+            label.setIcon(null);
+            label.setText("Belum ada gambar");
+        }
     }
 
     private static String formatHarga(Double harga) {

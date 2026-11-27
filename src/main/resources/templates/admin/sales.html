@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin - Data Penjualan</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container">
+    <p><a th:href="@{/admin}">&larr; Kembali ke data komik</a></p>
+    <h1>Data Penjualan Komik</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="card table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Pembeli</th>
+                <th>Judul Komik</th>
+                <th>Harga</th>
+                <th>Tanggal Pembelian</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${purchases}">
+                <td th:text="${p.id}"></td>
+                <td th:text="${p.user.username}"></td>
+                <td th:text="${p.comic.title}"></td>
+                <td th:text="|Rp ${#numbers.formatInteger(p.price, 0, 'POINT')}|"></td>
+                <td th:text="${p.purchasedAt}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(purchases)}">
+                <td colspan="5" class="empty">Belum ada transaksi.</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="total" th:text="|Total Pendapatan: Rp ${#numbers.formatInteger(total, 0, 'POINT')} (${#lists.size(purchases)} transaksi)|"></p>
+    </div>
+</main>
+</body>
+</html>

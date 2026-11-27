@@ -4,6 +4,7 @@ import com.comicapp.comicapp.model.Comic;
 import com.comicapp.comicapp.model.Purchase;
 import com.comicapp.comicapp.service.ComicService;
 import com.comicapp.comicapp.service.PurchaseService;
+import com.comicapp.comicapp.util.ImageUtil;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -12,8 +13,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -21,6 +24,8 @@ import java.util.List;
  */
 @Controller
 public class AdminController extends BaseController {
+
+    private static final long MAX_IMAGE_SIZE = 5L * 1024 * 1024; // 5 MB
 
     @Autowired
     private ComicService comicService;
@@ -65,7 +70,7 @@ public class AdminController extends BaseController {
     public String create(@RequestParam String title,
                          @RequestParam String genre,
                          @RequestParam String authorOrIllustrator,
-                         @RequestParam(required = false) String coverUrl,
+                         @RequestParam(required = false) MultipartFile coverImageFile,
                          @RequestParam String price,
                          @RequestParam Integer stock,
                          @RequestParam(required = false) String synopsis,
@@ -75,7 +80,7 @@ public class AdminController extends BaseController {
             return "redirect:/login";
         }
         Comic comic = new Comic();
-        if (!applyForm(comic, title, genre, authorOrIllustrator, coverUrl, price, stock, synopsis, redirectAttributes)) {
+        if (!applyForm(comic, title, genre, authorOrIllustrator, coverImageFile, price, stock, synopsis, redirectAttributes)) {
             return "redirect:/admin/comics/new";
         }
         comicService.saveComic(comic);
@@ -88,7 +93,7 @@ public class AdminController extends BaseController {
                          @RequestParam String title,
                          @RequestParam String genre,
                          @RequestParam String authorOrIllustrator,
-                         @RequestParam(required = false) String coverUrl,
+                         @RequestParam(required = false) MultipartFile coverImageFile,
                          @RequestParam String price,
                          @RequestParam Integer stock,
                          @RequestParam(required = false) String synopsis,
@@ -102,7 +107,7 @@ public class AdminController extends BaseController {
             redirectAttributes.addFlashAttribute("error", "Komik tidak ditemukan.");
             return "redirect:/admin";
         }
-        if (!applyForm(comic, title, genre, authorOrIllustrator, coverUrl, price, stock, synopsis, redirectAttributes)) {
+        if (!applyForm(comic, title, genre, authorOrIllustrator, coverImageFile, price, stock, synopsis, redirectAttributes)) {
             return "redirect:/admin/comics/" + id + "/edit";
         }
         comicService.saveComic(comic);
@@ -146,7 +151,7 @@ public class AdminController extends BaseController {
                               String title,
                               String genre,
                               String authorOrIllustrator,
-                              String coverUrl,
+                              MultipartFile coverImageFile,
                               String price,
                               Integer stock,
                               String synopsis,
@@ -169,10 +174,31 @@ public class AdminController extends BaseController {
                     "Harga harus berupa angka dan tidak boleh negatif!");
             return false;
         }
+        if (coverImageFile != null && !coverImageFile.isEmpty()) {
+            if (coverImageFile.getSize() > MAX_IMAGE_SIZE) {
+                redirectAttributes.addFlashAttribute("error", "Ukuran gambar maksimal 5 MB!");
+                return false;
+            }
+            String contentType = coverImageFile.getContentType();
+            if (contentType == null || !contentType.startsWith("image/")) {
+                redirectAttributes.addFlashAttribute("error", "File cover harus berupa gambar (JPG, PNG, atau GIF)!");
+                return false;
+            }
+            try {
+                String dataUri = ImageUtil.toDataUri(coverImageFile.getBytes(), contentType);
+                if (ImageUtil.decode(dataUri) == null) {
+                    redirectAttributes.addFlashAttribute("error", "File gambar tidak valid atau rusak!");
+                    return false;
+                }
+                comic.setCoverImage(dataUri);
+            } catch (IOException ex) {
+                redirectAttributes.addFlashAttribute("error", "Gagal membaca file gambar!");
+                return false;
+            }
+        }
         comic.setTitle(title.trim());
         comic.setGenre(genre.trim());
         comic.setAuthorOrIllustrator(authorOrIllustrator.trim());
-        comic.setCoverUrl(coverUrl != null ? coverUrl.trim() : null);
         comic.setPrice(harga);
         comic.setStock(stock != null ? stock : 0);
         comic.setSynopsis(synopsis != null ? synopsis.trim() : null);

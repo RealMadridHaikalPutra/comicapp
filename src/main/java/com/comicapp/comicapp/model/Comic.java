@@ -25,8 +25,10 @@ public class Comic {
     @Column(name = "author_illustrator", nullable = false, length = 100)
     private String authorOrIllustrator;
 
-    @Column(name = "cover_url")
-    private String coverUrl;
+    // Gambar cover disimpan langsung di database sebagai data URI base64
+    // (contoh: data:image/png;base64,iVBORw0KGgo...).
+    @Column(name = "cover_image", columnDefinition = "TEXT")
+    private String coverImage;
 
     @Column(name = "price")
     private Double price = 0.0;
@@ -58,8 +60,8 @@ public class Comic {
     public String getAuthorOrIllustrator() { return authorOrIllustrator; }
     public void setAuthorOrIllustrator(String authorOrIllustrator) { this.authorOrIllustrator = authorOrIllustrator; }
 
-    public String getCoverUrl() { return coverUrl; }
-    public void setCoverUrl(String coverUrl) { this.coverUrl = coverUrl; }
+    public String getCoverImage() { return coverImage; }
+    public void setCoverImage(String coverImage) { this.coverImage = coverImage; }
 
     public Double getPrice() { return price != null ? price : 0.0; }
     public void setPrice(Double price) { this.price = price; }

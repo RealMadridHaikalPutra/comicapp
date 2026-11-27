@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|Detail Komik: ${comic.title}|">Detail Komik</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container narrow">
+    <p><a th:href="@{/catalog}">&larr; Kembali ke katalog</a></p>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="card detail">
+        <h1 th:text="${comic.title}">Judul Komik</h1>
+
+        <img class="detail-cover" th:if="${comic.coverImage}" th:src="${comic.coverImage}"
+             th:alt="|Cover ${comic.title}|">
+
+        <dl class="detail-list">
+            <dt>Genre</dt>
+            <dd th:text="${comic.genre}"></dd>
+
+            <dt>Penulis/Ilustrator</dt>
+            <dd th:text="${comic.authorOrIllustrator}"></dd>
+
+            <dt>Harga</dt>
+            <dd class="price" th:text="|Rp ${#numbers.formatInteger(comic.price, 0, 'POINT')}|"></dd>
+
+            <dt>Stok</dt>
+            <dd th:text="${comic.stock}"></dd>
+
+            <dt>Sinopsis</dt>
+            <dd th:text="${comic.synopsis}"></dd>
+        </dl>
+
+        <div class="actions" th:if="${session.userId != null}">
+            <form th:unless="${sudahDibeli}" th:action="@{/comics/{id}/buy(id=${comic.id})}" method="post" class="inline-form">
+                <button type="submit" class="btn">Beli Komik</button>
+            </form>
+            <span class="badge" th:if="${sudahDibeli}">Sudah Anda beli</span>
+
+            <form th:unless="${isFavorite}" th:action="@{/favorites/{id}/add(id=${comic.id})}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-outline">Tambah ke Favorit</button>
+            </form>
+            <form th:if="${isFavorite}" th:action="@{/favorites/{id}/remove(id=${comic.id})}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-outline">Hapus dari Favorit</button>
+            </form>
+        </div>
+
+        <p th:if="${session.userId == null}" class="notice">
+            <a th:href="@{/login}">Login</a> terlebih dahulu untuk membeli atau menambahkan ke favorit.
+        </p>
+    </div>
+</main>
+</body>
+</html>

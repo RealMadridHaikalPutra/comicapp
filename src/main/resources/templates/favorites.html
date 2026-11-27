@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Komik Favorit - Toko Komik Digital</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container">
+    <h1>Komik Favorit</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="card table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Gambar</th>
+                <th>Judul</th>
+                <th>Genre</th>
+                <th>Penulis</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${comics}">
+                <td th:text="${c.id}"></td>
+                <td>
+                    <img class="thumb" th:if="${c.coverImage}" th:src="${c.coverImage}"
+                         th:alt="|Cover ${c.title}|">
+                    <span class="thumb-empty" th:unless="${c.coverImage}">-</span>
+                </td>
+                <td th:text="${c.title}"></td>
+                <td th:text="${c.genre}"></td>
+                <td th:text="${c.authorOrIllustrator}"></td>
+                <td th:text="|Rp ${#numbers.formatInteger(c.price, 0, 'POINT')}|"></td>
+                <td class="actions-cell">
+                    <form th:action="@{/comics/{id}/buy(id=${c.id})}" method="post" class="inline-form">
+                        <button type="submit" class="btn btn-small">Beli Komik</button>
+                    </form>
+                    <form th:action="@{/favorites/{id}/remove(id=${c.id})}" method="post" class="inline-form">
+                        <button type="submit" class="btn btn-small btn-danger">Hapus dari Favorit</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(comics)}">
+                <td colspan="7" class="empty">Belum ada komik pada daftar favorit.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

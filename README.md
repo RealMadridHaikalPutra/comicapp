@@ -31,7 +31,7 @@ comicapp/
 │       │   ├── ComicappApplication.java       # Entry point aplikasi
 │       │   ├── model/
 │       │   │   ├── User.java                  # Entity pengguna (admin/pembeli)
-│       │   │   ├── Comic.java                 # Entity komik (produk digital + harga)
+│       │   │   ├── Comic.java                 # Entity komik (produk digital, harga, gambar base64)
 │       │   │   ├── Favorite.java              # Entity wishlist pembeli
 │       │   │   └── Purchase.java              # Entity transaksi pembelian
 │       │   ├── repository/
@@ -67,7 +67,8 @@ comicapp/
 │       │   │   └── user/
 │       │   │       └── MainDashboardFrame.java   # Dashboard pembeli (JFrame)
 │       │   └── util/
-│       │       └── SessionManager.java        # Manajemen sesi login
+│       │       ├── SessionManager.java        # Manajemen sesi login
+│       │       └── ImageUtil.java             # Encode/decode gambar cover base64
 │       └── resources/
 │           ├── application.properties         # Konfigurasi database
 │           ├── static/css/style.css           # Stylesheet halaman web
@@ -165,7 +166,8 @@ Aplikasi ini memiliki dua role pengguna:
 ### 🔑 ADMIN (Penjual / Pengelola Toko)
 
 - Menambah, mengubah, dan menghapus produk komik
-- Menentukan harga jual setiap komik
+- Mengunggah gambar cover komik (disimpan sebagai base64 di database)
+- Menentukan harga jual dan stok setiap komik
 - Melihat data penjualan beserta total pendapatan
 
 ### 🛍️ USER (Pembeli)
@@ -203,11 +205,21 @@ Hibernate akan otomatis membuat tabel berikut:
 | Tabel | Deskripsi |
 | --- | --- |
 | `users` | Data akun pengguna (username, password, role) |
-| `comics` | Data komik (judul, genre, penulis, sinopsis, cover URL, harga) |
+| `comics` | Data komik (judul, genre, penulis, sinopsis, gambar cover base64, harga, stok) |
 | `favorites` | Relasi many-to-many antara user dan komik pada wishlist |
 | `purchases` | Transaksi pembelian: user (pembeli), komik, harga saat dibeli, waktu pembelian |
 
 ---
+
+## 🖼️ Penyimpanan Gambar Cover
+
+- Setiap komik memiliki gambar cover yang disimpan **langsung di kolom `cover_image` (tipe `TEXT`) pada tabel `comics`** dalam bentuk **base64 data URI**, misalnya `data:image/png;base64,iVBORw0KGgo...`.
+- Admin dapat mengunggah gambar dari form web (`/admin/comics/new` atau `/admin/comics/{id}/edit`) maupun dari dialog **Tambah/Ubah Komik** pada aplikasi Swing.
+- Format yang didukung: **JPG, JPEG, PNG, dan GIF**, dengan ukuran maksimal **5 MB** (diatur di `application.properties`).
+- Gambar ditampilkan di katalog, detail komik, favorit, panel admin web, serta tabel dan dialog detail aplikasi Swing.
+- Tidak ada model/tabel `Chapter` maupun fitur baca chapter; aplikasi fokus pada jual beli komik.
+- Jika database lama masih menyimpan tabel `chapters` dari versi sebelumnya, Hibernate tidak menghapusnya otomatis. Jalankan sekali `DROP TABLE IF EXISTS chapters;` pada PostgreSQL.
+- Komik lama yang belum memiliki gambar perlu diubah lewat menu admin untuk mengunggah cover baru.
 
 ## 🧱 Implementasi DAO (Data Access Object)
 

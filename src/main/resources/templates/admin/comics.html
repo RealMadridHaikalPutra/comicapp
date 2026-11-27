@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin - Data Komik</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main class="container">
+    <div class="page-head">
+        <h1>Admin Panel - Data Komik</h1>
+        <div class="actions">
+            <a class="btn" th:href="@{/admin/comics/new}">Tambah Komik</a>
+            <a class="btn btn-outline" th:href="@{/admin/sales}">Data Penjualan</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="card table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Gambar</th>
+                <th>Judul</th>
+                <th>Genre</th>
+                <th>Penulis/Ilustrator</th>
+                <th>Harga</th>
+                <th>Sinopsis</th>
+                <th>Aksi</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${comics}">
+                <td th:text="${c.id}"></td>
+                <td>
+                    <img class="thumb" th:if="${c.coverImage}" th:src="${c.coverImage}"
+                         th:alt="|Cover ${c.title}|">
+                    <span class="thumb-empty" th:unless="${c.coverImage}">-</span>
+                </td>
+                <td th:text="${c.title}"></td>
+                <td th:text="${c.genre}"></td>
+                <td th:text="${c.authorOrIllustrator}"></td>
+                <td th:text="|Rp ${#numbers.formatInteger(c.price, 0, 'POINT')}|"></td>
+                <td class="synopsis" th:text="${c.synopsis}"></td>
+                <td class="actions-cell">
+                    <a class="btn btn-small" th:href="@{/admin/comics/{id}/edit(id=${c.id})}">Ubah</a>
+                    <form th:action="@{/admin/comics/{id}/delete(id=${c.id})}" method="post" class="inline-form"
+                          onsubmit="return confirm('Yakin ingin menghapus komik ini?');">
+                        <button type="submit" class="btn btn-small btn-danger">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(comics)}">
+                <td colspan="8" class="empty">Belum ada data komik.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

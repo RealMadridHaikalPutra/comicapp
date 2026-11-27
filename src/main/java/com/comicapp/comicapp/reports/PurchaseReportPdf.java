@@ -114,12 +114,19 @@ public final class PurchaseReportPdf {
         List<Map<String, ?>> rows = new ArrayList<>();
         for (Purchase p : purchases) {
             Map<String, Object> row = new HashMap<>();
-            row.put("id", p.getComic() != null ? p.getComic().getId() : p.getId());
             row.put("title", p.getComic() != null ? p.getComic().getTitle() : "-");
+            row.put("username", p.getUser() != null ? p.getUser().getUsername() : "-");
+row.put("subtotal", (p.getPrice() != null && p.getQuantity() != null)
+    ? p.getPrice() * p.getQuantity()
+    : 0.0);
+            row.put("genre", p.getComic() != null ? p.getComic().getGenre() : "-");
             row.put("author_illustrator",
                     p.getComic() != null ? p.getComic().getAuthorOrIllustrator() : "-");
             row.put("price", p.getPrice() != null ? p.getPrice() : 0.0);
             row.put("quantity", p.getQuantity() != null ? p.getQuantity() : 0);
+            row.put("purchased_at", p.getPurchasedAt() != null
+    ? java.sql.Timestamp.valueOf(p.getPurchasedAt())
+    : null);
             row.put("user_id", p.getUser() != null ? p.getUser().getId() : null);
             rows.add(row);
         }

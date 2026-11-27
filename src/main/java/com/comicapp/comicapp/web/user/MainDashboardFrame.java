@@ -9,6 +9,7 @@ import com.comicapp.comicapp.service.ComicService;
 import com.comicapp.comicapp.service.FavoriteService;
 import com.comicapp.comicapp.service.PurchaseService;
 import com.comicapp.comicapp.web.auth.LoginForm;
+import com.comicapp.comicapp.util.ImageUtil;
 import com.comicapp.comicapp.util.SessionManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -79,8 +80,9 @@ public class MainDashboardFrame extends JFrame {
         searchPanel.add(btnSearch);
         panelCatalog.add(searchPanel, BorderLayout.NORTH);
 
-        modelCatalog = new DefaultTableModel(new String[]{"ID", "Judul", "Genre", "Penulis/Ilustrator", "Harga", "Stock", "Sinopsis"}, 0);
+        modelCatalog = new DefaultTableModel(new String[]{"ID", "Gambar", "Judul", "Genre", "Penulis/Ilustrator", "Harga", "Stock", "Sinopsis"}, 0);
         tableCatalog = new JTable(modelCatalog);
+        tableCatalog.setRowHeight(72);
         panelCatalog.add(new JScrollPane(tableCatalog), BorderLayout.CENTER);
 
         JPanel catalogActionPanel = new JPanel();
@@ -95,8 +97,9 @@ public class MainDashboardFrame extends JFrame {
 
         // --- TAB 2: FAVORIT (WISHLIST) ---
         JPanel panelFavorite = new JPanel(new BorderLayout());
-        modelFavorite = new DefaultTableModel(new String[]{"ID", "Judul", "Genre", "Penulis", "Harga", "Stock"}, 0);
+        modelFavorite = new DefaultTableModel(new String[]{"ID", "Gambar", "Judul", "Genre", "Penulis", "Harga", "Stock"}, 0);
         tableFavorite = new JTable(modelFavorite);
+        tableFavorite.setRowHeight(72);
         panelFavorite.add(new JScrollPane(tableFavorite), BorderLayout.CENTER);
         JPanel favBottom = new JPanel();
         JButton btnBuyFromFav  = new JButton("Beli Komik");
@@ -190,7 +193,8 @@ public class MainDashboardFrame extends JFrame {
         modelCatalog.setRowCount(0);
         for (Comic c : comics) {
             modelCatalog.addRow(new Object[]{
-                c.getId(), c.getTitle(), c.getGenre(),
+                c.getId(), ImageUtil.toIcon(c.getCoverImage(), 56, 64),
+                c.getTitle(), c.getGenre(),
                 c.getAuthorOrIllustrator(), formatHarga(c.getPrice()),
                 c.getStock(), c.getSynopsis()
             });
@@ -203,7 +207,8 @@ public class MainDashboardFrame extends JFrame {
         if (user != null) {
             for (Comic c : favoriteService.getFavoriteComicsByUserId(user.getId())) {
                 modelFavorite.addRow(new Object[]{
-                    c.getId(), c.getTitle(), c.getGenre(),
+                    c.getId(), ImageUtil.toIcon(c.getCoverImage(), 56, 64),
+                    c.getTitle(), c.getGenre(),
                     c.getAuthorOrIllustrator(), formatHarga(c.getPrice()), c.getStock()
                 });
             }
@@ -331,9 +336,20 @@ public class MainDashboardFrame extends JFrame {
 
     private void showComicDetailDialog(Comic comic) {
         JDialog dialog = new JDialog(this, "Detail Komik: " + comic.getTitle(), true);
-        dialog.setSize(550, 420);
+        dialog.setSize(700, 470);
         dialog.setLocationRelativeTo(this);
         dialog.setLayout(new BorderLayout());
+
+        JLabel lblCover = new JLabel("Tanpa gambar", SwingConstants.CENTER);
+        ImageIcon coverIcon = ImageUtil.toIcon(comic.getCoverImage(), 220, 320);
+        if (coverIcon != null) {
+            lblCover.setText(null);
+            lblCover.setIcon(coverIcon);
+        }
+        JPanel coverPanel = new JPanel(new BorderLayout());
+        coverPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        coverPanel.add(lblCover, BorderLayout.CENTER);
+        dialog.add(coverPanel, BorderLayout.WEST);
 
         JPanel infoPanel = new JPanel(new GridLayout(6, 1, 5, 5));
         infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));

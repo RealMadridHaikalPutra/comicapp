@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header th:fragment="header" class="topbar">
+    <div class="brand">
+        <a th:href="@{/catalog}">Toko Komik Digital</a>
+    </div>
+    <nav class="nav">
+        <a th:href="@{/catalog}">Katalog</a>
+        <a th:href="@{/favorites}" th:if="${session.userId != null}">Favorit</a>
+        <a th:href="@{/purchases}" th:if="${session.userId != null}">Pembelian</a>
+        <a th:href="@{/admin}" th:if="${session.role == 'ADMIN'}">Admin</a>
+
+        <span class="user" th:if="${session.userId != null}"
+              th:text="|Halo, ${session.username}|"></span>
+
+        <form th:if="${session.userId != null}" th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-small btn-outline">Logout</button>
+        </form>
+
+        <a th:if="${session.userId == null}" th:href="@{/login}" class="btn btn-small">Login</a>
+    </nav>
+</header>
+
+<div th:fragment="messages">
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+</body>
+</html>

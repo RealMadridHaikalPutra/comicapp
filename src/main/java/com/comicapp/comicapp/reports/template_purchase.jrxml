@@ -1,142 +1,174 @@
 <!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
-<jasperReport name="template_purchase" language="java" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="59b91330-4dd1-4243-857e-46a0d0c4ac96">
-	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+<jasperReport name="Invoice_KomikDigital" language="java" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30" uuid="a1b2c3d4-0001-0001-0001-000000000001">
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="comicapp"/>
-	<query language="SQL"><![CDATA[SELECT * FROM public.comics
-INNER JOIN purchases p ON p.comic_id = comics.id
-ORDER BY p.id ASC ]]></query>
-	<field name="id" class="java.lang.Long">
-		<property name="com.jaspersoft.studio.field.name" value="id"/>
-		<property name="com.jaspersoft.studio.field.label" value="id"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="comics"/>
-	</field>
-	<field name="title" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="title"/>
-		<property name="com.jaspersoft.studio.field.label" value="title"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="comics"/>
-	</field>
-	<field name="author_illustrator" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="author_illustrator"/>
-		<property name="com.jaspersoft.studio.field.label" value="author_illustrator"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="comics"/>
-	</field>
-	<field name="price" class="java.lang.Double">
-		<property name="com.jaspersoft.studio.field.name" value="price"/>
-		<property name="com.jaspersoft.studio.field.label" value="price"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="comics"/>
-	</field>
-	<field name="quantity" class="java.lang.Integer">
-		<property name="com.jaspersoft.studio.field.name" value="quantity"/>
-		<property name="com.jaspersoft.studio.field.label" value="quantity"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="purchases"/>
-	</field>
-	<field name="user_id" class="java.lang.Long">
-		<property name="com.jaspersoft.studio.field.name" value="user_id"/>
-		<property name="com.jaspersoft.studio.field.label" value="user_id"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="purchases"/>
-	</field>
-	<group name="Group1">
-		<expression><![CDATA[$F{id}]]></expression>
-		<groupHeader>
-			<band height="33">
-				<element kind="staticText" uuid="91812d60-53b0-4186-a604-cc16f8a9a356" x="0" y="0" width="100" height="32" forecolor="#666666" backcolor="#E6E6E6" mode="Opaque" fontSize="12.0">
-					<text><![CDATA[id]]></text>
-				</element>
-				<element kind="textField" uuid="e43ea90f-0532-4f75-8ff5-ae0b9b34da55" x="100" y="0" width="455" height="32" forecolor="#006699" backcolor="#E6E6E6" mode="Opaque" fontSize="24.0" bold="true">
-					<expression><![CDATA[$F{id}]]></expression>
-				</element>
-				<element kind="line" uuid="18936400-1223-4204-bc00-b67986dc6ba3" x="-20" y="32" width="595" height="1" forecolor="#666666"/>
-			</band>
-		</groupHeader>
-		<groupFooter>
-			<band/>
-		</groupFooter>
-	</group>
-	<group name="Group2">
-		<expression><![CDATA[$F{title}]]></expression>
-		<groupHeader>
-			<band height="32">
-				<element kind="textField" uuid="c5b495c1-b62b-4e7d-87ab-675940938699" x="100" y="0" width="455" height="32" forecolor="#006699" fontSize="22.0" bold="true">
-					<expression><![CDATA[$F{title}]]></expression>
-				</element>
-				<element kind="staticText" uuid="b14341b0-7b51-47c8-a79d-c8922c8da278" x="0" y="0" width="100" height="20" forecolor="#666666" fontSize="12.0">
-					<text><![CDATA[title]]></text>
-				</element>
-			</band>
-		</groupHeader>
-		<groupFooter>
-			<band/>
-		</groupFooter>
-	</group>
-	<group name="Group3">
-		<expression><![CDATA[$F{author_illustrator}]]></expression>
-		<groupHeader>
-			<band height="32">
-				<element kind="textField" uuid="285a2870-1936-42bd-ab66-eaa9a6ee944a" x="100" y="0" width="455" height="32" forecolor="#006699" fontSize="20.0" bold="true">
-					<expression><![CDATA[$F{author_illustrator}]]></expression>
-				</element>
-				<element kind="staticText" uuid="59dd4939-d3db-4979-9018-232805e89bf2" x="0" y="0" width="100" height="20" forecolor="#666666" fontSize="12.0">
-					<text><![CDATA[author_illustrator]]></text>
-				</element>
-			</band>
-		</groupHeader>
-		<groupFooter>
-			<band/>
-		</groupFooter>
-	</group>
-	<group name="Group4">
-		<expression><![CDATA[$F{price}]]></expression>
-		<groupHeader>
-			<band height="32">
-				<element kind="textField" uuid="aa4cb5ea-3519-41da-a4a3-c23e83adcb0e" x="100" y="0" width="455" height="32" forecolor="#006699" fontSize="16.0" bold="true">
-					<expression><![CDATA[$F{price}]]></expression>
-				</element>
-				<element kind="staticText" uuid="a40476dd-4a92-4af9-954d-9d4349db90dd" x="0" y="0" width="100" height="20" forecolor="#666666" fontSize="12.0">
-					<text><![CDATA[price]]></text>
-				</element>
-			</band>
-		</groupHeader>
-		<groupFooter>
-			<band/>
-		</groupFooter>
-	</group>
-	<group name="quantity">
+	<style name="Default" forecolor="#12192C" fontName="SansSerif" fontSize="10.0"/>
+	<style name="SectionLbl" forecolor="#8A98AC" fontName="SansSerif" fontSize="8.0" bold="true"/>
+	<style name="PartyName" forecolor="#12192C" fontName="SansSerif" fontSize="12.0" bold="true"/>
+	<style name="Detail" forecolor="#4A5568" fontName="SansSerif" fontSize="9.0"/>
+	<style name="ColHead" forecolor="#FFFFFF" fontName="SansSerif" fontSize="9.0" bold="true"/>
+	<style name="ItemTitle" forecolor="#12192C" fontName="SansSerif" fontSize="10.0" bold="true"/>
+	<style name="ItemMeta" forecolor="#8A98AC" fontName="SansSerif" fontSize="8.0"/>
+	<style name="AmountBold" forecolor="#12192C" fontName="SansSerif" fontSize="10.0" bold="true"/>
+	<style name="GrandTotal" forecolor="#1549A0" fontName="SansSerif" fontSize="13.0" bold="true"/>
+	<style name="FootNote" forecolor="#8A98AC" fontName="SansSerif" fontSize="8.0"/>
+	<query language="SQL"><![CDATA[
+    SELECT
+      u.username,
+      c.title,
+      c.genre,
+      c.author_illustrator,
+      p.quantity,
+      p.price,
+      (p.quantity * p.price) AS subtotal,
+      p.purchased_at
+    FROM public.purchases p
+    INNER JOIN comics c ON p.comic_id = c.id
+    INNER JOIN users  u ON p.user_id  = u.id
+    ORDER BY p.purchased_at DESC
+  ]]></query>
+	<field name="username" class="java.lang.String"/>
+	<field name="title" class="java.lang.String"/>
+	<field name="genre" class="java.lang.String"/>
+	<field name="author_illustrator" class="java.lang.String"/>
+	<field name="quantity" class="java.lang.Integer"/>
+	<field name="price" class="java.lang.Double"/>
+	<field name="subtotal" class="java.lang.Double"/>
+	<field name="purchased_at" class="java.sql.Timestamp"/>
+	<variable name="GRAND_SUBTOTAL" calculation="Sum" class="java.lang.Double">
+		<expression><![CDATA[$F{subtotal}]]></expression>
+	</variable>
+	<variable name="TOTAL_TAX" calculation="Sum" class="java.lang.Double">
+		<expression><![CDATA[$F{subtotal} * 0.11]]></expression>
+	</variable>
+	<variable name="GRAND_TOTAL" calculation="Sum" class="java.lang.Double">
+		<expression><![CDATA[$F{subtotal} * 1.11]]></expression>
+	</variable>
+	<variable name="ITEM_COUNT" calculation="Count" class="java.lang.Integer">
 		<expression><![CDATA[$F{quantity}]]></expression>
-	</group>
-	<group name="user_id">
-		<expression><![CDATA[$F{user_id}]]></expression>
-	</group>
+	</variable>
 	<background/>
-	<title height="72">
-		<element kind="frame" uuid="63e8749c-3be5-488f-8b28-2b0509d33a6c" x="-20" y="-20" width="595" height="92" backcolor="#006699" mode="Opaque">
-			<element kind="staticText" uuid="743a605c-eaa8-488e-8de6-4c9b9012f410" x="20" y="20" width="234" height="43" forecolor="#FFFFFF" fontSize="34.0" bold="true">
-				<text><![CDATA[Comicapp]]></text>
-			</element>
-			<element kind="staticText" uuid="6c872de3-4103-4e2e-9581-de10edbdf612" x="395" y="43" width="180" height="20" forecolor="#FFFFFF" fontSize="14.0" bold="false" hTextAlign="Right">
-				<text><![CDATA[Invoice Pembelian]]></text>
-			</element>
+	<title height="200">
+		<element kind="rectangle" uuid="a1b2c3d4-1001-1001-1001-000000000001" x="-30" y="-30" width="595" height="90" forecolor="#1549A0" backcolor="#1549A0" mode="Opaque"/>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000002" x="0" y="-10" width="260" height="30" forecolor="#FFFFFF" fontName="SansSerif" fontSize="20.0" bold="true">
+			<text><![CDATA[ComicApp]]></text>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000003" x="0" y="20" width="260" height="14" forecolor="#B3D4F5" fontName="SansSerif" fontSize="10.0">
+			<text><![CDATA[Platform Komik Digital]]></text>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000004" x="295" y="-2" width="240" height="14" forecolor="#B3D4F5" fontName="SansSerif" fontSize="9.0" bold="true" hTextAlign="Right">
+			<text><![CDATA[INVOICE]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1001-1001-1001-000000000006" x="295" y="22" width="240" height="14" forecolor="#B3D4F5" fontName="SansSerif" fontSize="9.0" pattern="dd MMMM yyyy" hTextAlign="Right">
+			<expression><![CDATA[$F{purchased_at}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="a1b2c3d4-1001-1001-1001-000000000007" x="390" y="40" width="145" height="22" forecolor="#0F7A55" backcolor="#DCFAEF" mode="Opaque" radius="4"/>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000008" x="390" y="40" width="145" height="22" forecolor="#0F7A55" fontName="SansSerif" fontSize="11.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[LUNAS]]></text>
+		</element>
+		<element kind="line" uuid="a1b2c3d4-1001-1001-1001-000000000009" x="-30" y="78" width="595" height="1" forecolor="#DDE3EE"/>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000010" x="0" y="90" width="240" height="11" style="SectionLbl">
+			<text><![CDATA[DARI]]></text>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000011" x="0" y="103" width="240" height="16" style="PartyName">
+			<text><![CDATA[ComicApp]]></text>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000012" x="0" y="121" width="240" height="40" style="Detail">
+			<text><![CDATA[support@comicapp.id]]></text>
+		</element>
+		<element kind="line" uuid="a1b2c3d4-1001-1001-1001-000000000013" x="265" y="88" width="1" height="78" forecolor="#DDE3EE"/>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000014" x="280" y="90" width="255" height="11" style="SectionLbl">
+			<text><![CDATA[KEPADA]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1001-1001-1001-000000000015" x="280" y="103" width="255" height="16" style="PartyName">
+			<expression><![CDATA[$F{username}]]></expression>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000016" x="280" y="121" width="255" height="14" style="Detail">
+			<text><![CDATA[Member - Platform Komik Digital]]></text>
+		</element>
+		<element kind="line" uuid="a1b2c3d4-1001-1001-1001-000000000017" x="-30" y="174" width="595" height="2" forecolor="#DDE3EE"/>
+		<element kind="rectangle" uuid="a1b2c3d4-1001-1001-1001-000000000018" x="-30" y="176" width="595" height="22" forecolor="#2C3E70" backcolor="#2C3E70" mode="Opaque"/>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000019" x="0" y="180" width="185" height="14" style="ColHead">
+			<text><![CDATA[Judul Komik]]></text>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000020" x="185" y="180" width="90" height="14" style="ColHead">
+			<text><![CDATA[Genre]]></text>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000021" x="275" y="180" width="80" height="14" hTextAlign="Right" style="ColHead">
+			<text><![CDATA[Harga]]></text>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000022" x="380" y="180" width="40" height="14" hTextAlign="Center" style="ColHead">
+			<text><![CDATA[Quantity]]></text>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1001-1001-1001-000000000023" x="395" y="180" width="140" height="14" hTextAlign="Right" style="ColHead">
+			<text><![CDATA[Subtotal]]></text>
 		</element>
 	</title>
-	<pageHeader height="13"/>
-	<columnHeader height="21">
-		<element kind="line" uuid="f5367338-86e8-48c1-98dd-4dbac327ac31" x="-20" y="20" width="595" height="1" forecolor="#666666"/>
-	</columnHeader>
 	<detail>
-		<band height="20">
-			<element kind="line" uuid="fdc1d482-4366-4c46-97e1-d61e418f4d2e" x="0" y="19" width="555" height="1" positionType="FixRelativeToBottom"/>
+		<band height="40" splitType="Stretch">
+			<element kind="rectangle" uuid="a1b2c3d4-2001-2001-2001-000000000001" x="-30" y="0" width="595" height="40" forecolor="#EBF4FB" backcolor="#EBF4FB" mode="Opaque">
+				<printWhenExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></printWhenExpression>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-2001-2001-2001-000000000002" x="0" y="6" width="185" height="14" textAdjust="StretchHeight" style="ItemTitle">
+				<expression><![CDATA[$F{title}]]></expression>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-2001-2001-2001-000000000003" x="0" y="22" width="185" height="12" style="ItemMeta">
+				<expression><![CDATA["Penulis: " + $F{author_illustrator}]]></expression>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-2001-2001-2001-000000000004" x="185" y="6" width="90" height="14" style="Detail">
+				<expression><![CDATA[$F{genre}]]></expression>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-2001-2001-2001-000000000005" x="275" y="6" width="80" height="14" pattern="Rp #,##0" hTextAlign="Right" style="Default">
+				<expression><![CDATA[$F{price}]]></expression>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-2001-2001-2001-000000000006" x="380" y="6" width="40" height="14" hTextAlign="Center" style="Default">
+				<expression><![CDATA[$F{quantity}]]></expression>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-2001-2001-2001-000000000007" x="395" y="6" width="140" height="14" pattern="Rp #,##0" hTextAlign="Right" style="AmountBold">
+				<expression><![CDATA[$F{subtotal}]]></expression>
+			</element>
+			<element kind="line" uuid="a1b2c3d4-2001-2001-2001-000000000008" x="-30" y="39" width="595" height="1" forecolor="#DDE3EE"/>
 		</band>
 	</detail>
-	<columnFooter/>
-	<pageFooter height="17">
-		<element kind="textField" uuid="8b7f4632-5c32-442a-9780-18244d264e48" x="0" y="4" width="515" height="13" backcolor="#E6E6E6" mode="Opaque" hTextAlign="Right">
-			<expression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></expression>
+	<columnFooter height="130">
+		<element kind="line" uuid="a1b2c3d4-5001-5001-5001-000000000001" x="-30" y="0" width="595" height="1" forecolor="#DDE3EE"/>
+		<element kind="staticText" uuid="a1b2c3d4-5001-5001-5001-000000000002" x="310" y="12" width="115" height="14" hTextAlign="Right" style="Detail">
+			<text><![CDATA[Subtotal]]></text>
 		</element>
-		<element kind="textField" uuid="96a15f16-45f5-4435-9ec7-9fc20880e8d8" x="515" y="4" width="40" height="13" backcolor="#E6E6E6" mode="Opaque" evaluationTime="Report">
-			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		<element kind="textField" uuid="a1b2c3d4-5001-5001-5001-000000000003" x="425" y="12" width="110" height="14" pattern="Rp #,##0" hTextAlign="Right" style="Default">
+			<expression><![CDATA[$V{GRAND_SUBTOTAL}]]></expression>
 		</element>
-		<element kind="textField" uuid="aa8071e7-3edb-405a-8b27-b339dc4556fe" x="0" y="4" width="100" height="13" pattern="EEEEE dd MMMMM yyyy">
+		<element kind="staticText" uuid="a1b2c3d4-5001-5001-5001-000000000004" x="310" y="30" width="115" height="14" hTextAlign="Right" style="Detail">
+			<text><![CDATA[PPN 11%]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-5001-5001-5001-000000000005" x="425" y="30" width="110" height="14" pattern="Rp #,##0" hTextAlign="Right" style="Default">
+			<expression><![CDATA[$V{TOTAL_TAX}]]></expression>
+		</element>
+		<element kind="line" uuid="a1b2c3d4-5001-5001-5001-000000000006" x="310" y="50" width="225" height="2" forecolor="#1549A0"/>
+		<element kind="staticText" uuid="a1b2c3d4-5001-5001-5001-000000000007" x="310" y="56" width="115" height="20" hTextAlign="Right" style="GrandTotal">
+			<text><![CDATA[Total]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-5001-5001-5001-000000000008" x="385" y="56" width="150" height="20" pattern="Rp #,##0" hTextAlign="Right" style="GrandTotal">
+			<expression><![CDATA[$V{GRAND_TOTAL}]]></expression>
+		</element>
+		<element kind="line" uuid="a1b2c3d4-5001-5001-5001-000000000009" x="-30" y="94" width="595" height="1" forecolor="#DDE3EE"/>
+		<element kind="staticText" uuid="a1b2c3d4-5001-5001-5001-000000000010" x="0" y="104" width="300" height="14" forecolor="#12192C" fontName="SansSerif" fontSize="11.0" bold="true">
+			<text><![CDATA[Terima kasih telah berbelanja!]]></text>
+		</element>
+		<element kind="rectangle" uuid="a1b2c3d4-5001-5001-5001-000000000011" x="390" y="98" width="145" height="30" forecolor="#0F7A55" backcolor="#DCFAEF" mode="Opaque" radius="4"/>
+		<element kind="staticText" uuid="a1b2c3d4-5001-5001-5001-000000000012" x="390" y="98" width="145" height="30" forecolor="#0F7A55" fontName="SansSerif" fontSize="13.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[LUNAS]]></text>
+		</element>
+	</columnFooter>
+	<pageFooter height="20">
+		<element kind="line" uuid="a1b2c3d4-4001-4001-4001-000000000001" x="-30" y="0" width="595" height="1" forecolor="#DDE3EE"/>
+		<element kind="textField" uuid="a1b2c3d4-4001-4001-4001-000000000002" x="0" y="4" width="200" height="12" pattern="dd MMMM yyyy" style="FootNote">
 			<expression><![CDATA[new java.util.Date()]]></expression>
 		</element>
+		<element kind="staticText" uuid="a1b2c3d4-4001-4001-4001-000000000003" x="150" y="4" width="235" height="12" hTextAlign="Center" style="FootNote">
+			<text><![CDATA[KomikKu - Platform Komik Digital]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-4001-4001-4001-000000000004" x="390" y="4" width="145" height="12" hTextAlign="Right" style="FootNote">
+			<expression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></expression>
+		</element>
 	</pageFooter>
-	<summary/>
 </jasperReport>
