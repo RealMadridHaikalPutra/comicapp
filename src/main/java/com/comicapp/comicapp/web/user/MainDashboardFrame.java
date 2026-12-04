@@ -80,7 +80,13 @@ public class MainDashboardFrame extends JFrame {
         searchPanel.add(btnSearch);
         panelCatalog.add(searchPanel, BorderLayout.NORTH);
 
-        modelCatalog = new DefaultTableModel(new String[]{"ID", "Gambar", "Judul", "Genre", "Penulis/Ilustrator", "Harga", "Stock", "Sinopsis"}, 0);
+        modelCatalog = new DefaultTableModel(new String[]{"ID", "Gambar", "Judul", "Genre", "Penulis/Ilustrator", "Harga", "Stock", "Sinopsis"}, 0) {
+            // Kolom Gambar berisi ImageIcon agar JTable memakai renderer gambar, bukan teks.
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                return columnIndex == 1 ? ImageIcon.class : Object.class;
+            }
+        };
         tableCatalog = new JTable(modelCatalog);
         tableCatalog.setRowHeight(72);
         panelCatalog.add(new JScrollPane(tableCatalog), BorderLayout.CENTER);
@@ -97,7 +103,12 @@ public class MainDashboardFrame extends JFrame {
 
         // --- TAB 2: FAVORIT (WISHLIST) ---
         JPanel panelFavorite = new JPanel(new BorderLayout());
-        modelFavorite = new DefaultTableModel(new String[]{"ID", "Gambar", "Judul", "Genre", "Penulis", "Harga", "Stock"}, 0);
+        modelFavorite = new DefaultTableModel(new String[]{"ID", "Gambar", "Judul", "Genre", "Penulis", "Harga", "Stock"}, 0) {
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                return columnIndex == 1 ? ImageIcon.class : Object.class;
+            }
+        };
         tableFavorite = new JTable(modelFavorite);
         tableFavorite.setRowHeight(72);
         panelFavorite.add(new JScrollPane(tableFavorite), BorderLayout.CENTER);

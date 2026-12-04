@@ -1,6 +1,6 @@
-# 🛒 Aplikasi Jual Beli Komik Digital
+# 🛒 Aplikasi Jual Beli Komik Digital (Desktop)
 
-Aplikasi desktop untuk menjual dan membeli komik digital, dibangun dengan **Java Swing** sebagai antarmuka grafis dan **Spring Boot** sebagai backend, dengan penyimpanan data menggunakan **PostgreSQL**.
+Aplikasi desktop untuk menjual dan membeli komik digital, dibangun dengan **Java Swing** sebagai antarmuka grafis dan **Spring Boot** sebagai backend, dengan penyimpanan data menggunakan **PostgreSQL**. Seluruh interaksi dilakukan melalui jendela aplikasi, tanpa antarmuka berbasis peramban.
 
 ---
 
@@ -13,9 +13,9 @@ Aplikasi desktop untuk menjual dan membeli komik digital, dibangun dengan **Java
 | ORM / Database Access | Spring Data JPA (Hibernate) |
 | Pola DAO | DAO interface + implementasi di atas repository JPA |
 | AOP | Spring AOP + AspectJ |
-| Web MVC | Spring Web MVC + Thymeleaf |
 | Database | PostgreSQL |
-| GUI Desktop | Java Swing |
+| GUI Desktop | Java Swing (JFrame, JDialog) |
+| Laporan PDF | JasperReports 7.0.8 |
 | Build Tool | Apache Maven |
 | Utilitas | Lombok |
 
@@ -31,7 +31,7 @@ comicapp/
 │       │   ├── ComicappApplication.java       # Entry point aplikasi
 │       │   ├── model/
 │       │   │   ├── User.java                  # Entity pengguna (admin/pembeli)
-│       │   │   ├── Comic.java                 # Entity komik (produk digital, harga, gambar base64)
+│       │   │   ├── Comic.java                 # Entity komik (harga, stok, cover base64)
 │       │   │   ├── Favorite.java              # Entity wishlist pembeli
 │       │   │   └── Purchase.java              # Entity transaksi pembelian
 │       │   ├── repository/
@@ -53,12 +53,10 @@ comicapp/
 │       │   ├── aspect/
 │       │   │   ├── LoggingAspect.java         # AOP logging lapisan service
 │       │   │   └── PerformanceAspect.java     # AOP pengukur durasi method service
+│       │   ├── reports/
+│       │   │   ├── PurchaseReportPdf.java     # Pembuat laporan PDF
+│       │   │   └── template_purchase.jrxml    # Template laporan JasperReports
 │       │   ├── web/
-│       │   │   ├── controller/                # Controller Spring MVC (web)
-│       │   │   │   ├── AuthController.java
-│       │   │   │   ├── CatalogController.java
-│       │   │   │   ├── UserController.java
-│       │   │   │   └── AdminController.java
 │       │   │   ├── auth/
 │       │   │   │   ├── LoginForm.java         # Form login (JFrame)
 │       │   │   │   └── RegisterForm.java      # Form registrasi (JFrame)
@@ -70,18 +68,12 @@ comicapp/
 │       │       ├── SessionManager.java        # Manajemen sesi login
 │       │       └── ImageUtil.java             # Encode/decode gambar cover base64
 │       └── resources/
-│           ├── application.properties         # Konfigurasi database
-│           ├── static/css/style.css           # Stylesheet halaman web
-│           └── templates/                     # View Thymeleaf (Spring MVC)
-│               ├── login.html
-│               ├── register.html
-│               ├── catalog.html
-│               ├── detail.html
-│               ├── favorites.html
-│               ├── purchases.html
-│               └── admin/
+│           └── application.properties         # Konfigurasi database & upload
+├── MANUAL BOOK RPL2_COMICAPP.docx             # Manual book penggunaan aplikasi
 └── pom.xml
 ```
+
+> Nama paket `web.auth`, `web.admin`, dan `web.user` adalah penamaan paket untuk kelas tampilan desktop (Swing).
 
 ---
 
@@ -155,7 +147,7 @@ mvn clean package
 java -jar target/comicapp-0.0.1-SNAPSHOT.jar
 ```
 
-> Setelah dijalankan, jendela **Form Login** akan otomatis muncul.
+> Setelah dijalankan, jendela **Form Login** akan otomatis muncul. Aplikasi dijalankan dengan `headless(false)` agar jendela Swing dapat tampil.
 
 ---
 
@@ -166,16 +158,18 @@ Aplikasi ini memiliki dua role pengguna:
 ### 🔑 ADMIN (Penjual / Pengelola Toko)
 
 - Menambah, mengubah, dan menghapus produk komik
-- Mengunggah gambar cover komik (disimpan sebagai base64 di database)
+- Mengunggah gambar cover komik dari dialog aplikasi (disimpan sebagai base64 di database)
 - Menentukan harga jual dan stok setiap komik
 - Melihat data penjualan beserta total pendapatan
+- Mencetak laporan penjualan ke berkas PDF
 
 ### 🛍️ USER (Pembeli)
 
 - Melihat dan mencari katalog komik berdasarkan judul atau genre
-- Melihat detail komik beserta harga
-- Membeli komik dan melihat riwayat pembelian
+- Melihat detail komik beserta cover, harga, stok, dan sinopsis
+- Membeli komik sejumlah eksemplar dengan validasi stok
 - Menambah dan menghapus komik dari daftar favorit (wishlist)
+- Melihat riwayat pembelian beserta total harga
 
 ---
 
@@ -188,12 +182,13 @@ Aplikasi ini memiliki dua role pengguna:
   ├── Belum punya akun? → [Form Registrasi] → kembali ke Login
   └── Login berhasil
        ├── Role ADMIN → [Dashboard Admin]
-       │     ├── Tambah / Ubah / Hapus Komik (termasuk harga)
-       │     └── Data Penjualan (daftar transaksi & total pendapatan)
+       │     ├── Tambah / Ubah / Hapus Komik (termasuk cover, harga, stok)
+       │     ├── Data Penjualan (daftar transaksi & total pendapatan)
+       │     └── Print (PDF) → laporan penjualan
        └── Role USER → [Dashboard Pembeli]
              ├── Tab Katalog        : Cari & filter komik, lihat detail, tambah favorit, beli komik
              ├── Tab Favorit        : Lihat, beli, & hapus komik dari wishlist
-             └── Tab Pembelian      : Lihat riwayat pembelian komik
+             └── Tab Riwayat        : Lihat riwayat pembelian komik
 ```
 
 ---
@@ -207,16 +202,16 @@ Hibernate akan otomatis membuat tabel berikut:
 | `users` | Data akun pengguna (username, password, role) |
 | `comics` | Data komik (judul, genre, penulis, sinopsis, gambar cover base64, harga, stok) |
 | `favorites` | Relasi many-to-many antara user dan komik pada wishlist |
-| `purchases` | Transaksi pembelian: user (pembeli), komik, harga saat dibeli, waktu pembelian |
+| `purchases` | Transaksi pembelian: user (pembeli), komik, harga saat dibeli, jumlah, waktu pembelian |
 
 ---
 
 ## 🖼️ Penyimpanan Gambar Cover
 
 - Setiap komik memiliki gambar cover yang disimpan **langsung di kolom `cover_image` (tipe `TEXT`) pada tabel `comics`** dalam bentuk **base64 data URI**, misalnya `data:image/png;base64,iVBORw0KGgo...`.
-- Admin dapat mengunggah gambar dari form web (`/admin/comics/new` atau `/admin/comics/{id}/edit`) maupun dari dialog **Tambah/Ubah Komik** pada aplikasi Swing.
+- Admin mengunggah gambar melalui tombol **Pilih Gambar...** pada dialog **Tambah Komik** atau **Ubah Komik** di aplikasi desktop.
 - Format yang didukung: **JPG, JPEG, PNG, dan GIF**, dengan ukuran maksimal **5 MB** (diatur di `application.properties`).
-- Gambar ditampilkan di katalog, detail komik, favorit, panel admin web, serta tabel dan dialog detail aplikasi Swing.
+- Gambar ditampilkan sebagai thumbnail pada tabel katalog, tabel favorit, panel admin, dialog detail komik, serta pratinjau pada form komik.
 - Tidak ada model/tabel `Chapter` maupun fitur baca chapter; aplikasi fokus pada jual beli komik.
 - Jika database lama masih menyimpan tabel `chapters` dari versi sebelumnya, Hibernate tidak menghapusnya otomatis. Jalankan sekali `DROP TABLE IF EXISTS chapters;` pada PostgreSQL.
 - Komik lama yang belum memiliki gambar perlu diubah lewat menu admin untuk mengunggah cover baru.
@@ -227,18 +222,8 @@ Akses data dipisahkan dari logika bisnis melalui lapisan DAO:
 
 - Setiap entity memiliki kontrak DAO (`UserDao`, `ComicDao`, `FavoriteDao`, `PurchaseDao`) di paket `dao/`.
 - Implementasi (`dao/impl/*DaoImpl`) mendelegasikan operasi ke Spring Data JPA repository.
-- `Service` hanya bergantung pada DAO, bukan langsung ke repository, sehingga detail persistensi mudah diganti tanpa mengubah controller maupun tampilan.
+- `Service` hanya bergantung pada DAO, bukan langsung ke repository, sehingga detail persistensi mudah diganti tanpa mengubah tampilan desktop.
 - Signature method service dan perilaku aplikasi tetap sama seperti sebelumnya.
-
-## 🌐 Implementasi Spring MVC (Web)
-
-Selain aplikasi desktop Swing, proyek menyediakan antarmuka web dengan pola MVC:
-
-- **Model**: entity JPA dan service (`User`, `Comic`, `Favorite`, `Purchase`).
-- **View**: template Thymeleaf di `src/main/resources/templates/` (login, register, katalog, detail, favorit, pembelian, dan panel admin).
-- **Controller**: `AuthController`, `CatalogController`, `UserController`, dan `AdminController` memetakan URL ke service lalu memilih view.
-- Login web memakai `HttpSession` dan berbagi service yang sama dengan aplikasi Swing, sehingga data konsisten di kedua antarmuka.
-- Aplikasi web berjalan di `http://localhost:8080` bersamaan dengan form login Swing saat aplikasi dijalankan.
 
 ## 🧩 Implementasi ORM (Object-Relational Mapping)
 
@@ -258,13 +243,25 @@ AOP dipakai untuk kebutuhan lintas-potong (*cross-cutting concern*) tanpa menyen
 - `PerformanceAspect` mengukur durasi eksekusi method service dan memberi peringatan bila melebihi 1 detik.
 - Aspect diaktifkan otomatis oleh Spring Boot melalui dependency `spring-boot-starter-aop`; method pada `service/` tidak diubah sama sekali.
 
+## 📄 Laporan Penjualan (PDF)
+
+- Tombol **Print (PDF)** pada dialog **Data Penjualan** membuat laporan dari seluruh transaksi.
+- Template laporan `reports/template_purchase.jrxml` diisi data pembelian melalui `PurchaseReportPdf`, lalu diekspor dengan JasperReports.
+- Laporan memuat kop, tanggal, status, data pengirim/penerima, rincian transaksi, Subtotal, PPN 11%, Total, dan nomor halaman.
+- Nama berkas default: `laporan_pembelian_YYYYMMDD_HHMMSS.pdf`.
+
+## 📘 Manual Book
+
+Panduan penggunaan lengkap (instalasi, alur pembeli, alur admin, implementasi teknis, dan pengujian) tersedia pada berkas **`MANUAL BOOK RPL2_COMICAPP.docx`** di direktori proyek. Seluruh gambar di dalamnya merupakan tangkapan layar aplikasi desktop.
+
 ## 📌 Catatan Pengembangan
 
 - Password pengguna saat ini disimpan dalam bentuk **plain text**. Untuk lingkungan produksi, gunakan enkripsi seperti **BCrypt**.
-- Satu komik hanya bisa dibeli satu kali oleh user yang sama (dicek pada `PurchaseService`).
 - Harga disimpan pada harga saat transaksi terjadi, sehingga perubahan harga komik tidak mengubah riwayat pembelian.
+- Pembelian memvalidasi stok: jumlah tidak boleh melebihi stok tersedia, dan stok berkurang sesuai jumlah yang dibeli.
+- Aplikasi desktop belum membatasi pembelian komik yang sama lebih dari sekali oleh pengguna yang sama; setiap pembelian tercatat sebagai transaksi baru.
 - `SessionManager` menggunakan variabel statis — cocok untuk aplikasi desktop single-user.
-- Semua komponen GUI (`JFrame`) didaftarkan sebagai Spring `@Component` dengan `@Lazy` agar tidak diinisialisasi sebelum waktunya.
+- Semua komponen GUI (`JFrame`/`JDialog`) didaftarkan sebagai Spring `@Component` dengan `@Lazy` agar tidak diinisialisasi sebelum waktunya.
 
 ---
 

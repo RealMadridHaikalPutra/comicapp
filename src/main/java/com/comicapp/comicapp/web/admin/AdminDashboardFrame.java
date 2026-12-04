@@ -63,7 +63,13 @@ public class AdminDashboardFrame extends JFrame {
         add(topPanel, BorderLayout.NORTH);
 
         // Center Panel: Comic Table
-        modelComic = new DefaultTableModel(new String[]{"ID", "Gambar", "Judul", "Genre", "Penulis/Ilustrator", "Harga", "Stock", "Sinopsis"}, 0);
+        modelComic = new DefaultTableModel(new String[]{"ID", "Gambar", "Judul", "Genre", "Penulis/Ilustrator", "Harga", "Stock", "Sinopsis"}, 0) {
+            // Kolom Gambar berisi ImageIcon agar JTable memakai renderer gambar, bukan teks.
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                return columnIndex == 1 ? ImageIcon.class : Object.class;
+            }
+        };
         tableComic = new JTable(modelComic);
         tableComic.setRowHeight(72);
         add(new JScrollPane(tableComic), BorderLayout.CENTER);
@@ -251,7 +257,7 @@ public class AdminDashboardFrame extends JFrame {
         dialog.setLocationRelativeTo(this);
         dialog.setLayout(new BorderLayout());
 
-        DefaultTableModel salesModel = new DefaultTableModel(new String[]{"ID", "Pembeli", "Judul Komik", "Harga", "Stock", "Tanggal Pembelian"}, 0);
+        DefaultTableModel salesModel = new DefaultTableModel(new String[]{"ID", "Pembeli", "Judul Komik", "Harga", "Jumlah", "Tanggal Pembelian"}, 0);
         JTable salesTable = new JTable(salesModel);
         dialog.add(new JScrollPane(salesTable), BorderLayout.CENTER);
 
